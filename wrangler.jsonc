@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "skratch-demo",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "upload_source_maps": false,
+  "minify": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "skratch-demo"
+    }
+  ],
+  "triggers": {
+    "crons": ["15 2 * * *"]
+  },
+  "vars": {
+    "ICKEY_RUNTIME": "cloudflare",
+    "REDIRECT_OLD_HOST": "0"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

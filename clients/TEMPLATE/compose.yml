@@ -1,0 +1,22 @@
+# Modèle d'instance client. Ne le lance pas ici.
+#
+#   1. cp -r clients/TEMPLATE clients/<slug>
+#   2. dans la copie, remplace <slug> et <port> ci-dessous
+#   3. mv clients/<slug>/.env.example clients/<slug>/.env, puis remplis-le
+#   4. docker compose -p icekey-<slug> --env-file clients/<slug>/.env \
+#        -f docker-compose.yml -f clients/<slug>/compose.yml up -d
+#
+# Guide : BLUEPRINT-SIGNATURE.md, section 3.
+
+services:
+  app:
+    # Même image que celle construite sur le serveur (tag daté à chaque livraison).
+    image: icekey-app:2026-12-11
+    # Passe les limites du contrat et les secrets du client à l'app.
+    # Sans ce fichier, l'app garde 5 sièges et 5 000 contacts.
+    env_file:
+      - clients/<slug>/.env
+    # Le tunnel joint l'app par localhost. Le port ne s'ouvre pas sur Internet.
+    # Un port par client : 3101, 3102…
+    ports: !override
+      - "127.0.0.1:<port>:3000"

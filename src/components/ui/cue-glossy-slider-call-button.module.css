@@ -1,0 +1,182 @@
+.button {
+  --cta-height: 76px;
+  --cta-slider: 96px;
+  --cta-text-left: 122px;
+  --cta-text-right: 18px;
+  --cta-text-size: 16px;
+  --cta-line-height: 1.18;
+  --cta-icon: 32px;
+  --cta-phone: 26px;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 280px;
+  height: var(--cta-height);
+  background: #101010;
+  border: 3px solid #333333;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    0 15px 30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-sans-inter, "Inter"), system-ui, sans-serif;
+}
+
+.button:focus-visible {
+  outline: 3px solid #151515;
+  outline-offset: 4px;
+}
+
+.slider {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: var(--cta-slider);
+  background: linear-gradient(180deg, #a4ff3b, #72d80b);
+  border-radius: 999px;
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.6),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.button:hover .slider {
+  width: calc(100% - 12px);
+}
+
+.iconArrow {
+  position: absolute;
+  width: var(--cta-icon);
+  height: var(--cta-icon);
+  color: #111;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.4s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button:hover .iconArrow {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.iconPhone {
+  position: absolute;
+  width: var(--cta-phone);
+  height: var(--cta-phone);
+  color: #111;
+  opacity: 0;
+  transform: translateX(-40px) scale(0.7);
+  transition:
+    opacity 0.45s ease 0.1s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button:hover .iconPhone {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.text {
+  position: absolute;
+  left: var(--cta-text-left);
+  right: var(--cta-text-right);
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: var(--cta-text-size);
+  line-height: var(--cta-line-height);
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.button:hover .text {
+  opacity: 0;
+  transform: translate(-15px, -50%);
+}
+
+[dir="rtl"] .button .slider {
+  left: auto;
+  right: 6px;
+}
+
+[dir="rtl"] .button .text {
+  left: var(--cta-text-right);
+  right: var(--cta-text-left);
+  text-align: right;
+}
+
+[dir="rtl"] .button .iconArrow {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .button:hover .iconArrow {
+  transform: translateX(-40px) scaleX(-1);
+}
+
+[dir="rtl"] .button .iconPhone {
+  transform: translateX(40px) scale(0.7);
+}
+
+[dir="rtl"] .button:hover .iconPhone {
+  transform: translateX(0) scale(1);
+}
+
+[dir="rtl"] .button:hover .text {
+  transform: translate(15px, -50%);
+}
+
+/* The hero stacks below 900px; the pricing card stays wide on tablets. */
+@media (max-width: 900px) {
+  .hero {
+    --cta-height: 56px;
+    --cta-slider: 76px;
+    --cta-text-left: 96px;
+    --cta-text-right: 14px;
+    --cta-text-size: 14px;
+    --cta-line-height: 1.16;
+    --cta-icon: 26px;
+    --cta-phone: 22px;
+  }
+}
+
+/* The pricing card is narrow only on phones. */
+@media (max-width: 640px) {
+  .pricing {
+    --cta-height: 56px;
+    --cta-slider: 76px;
+    --cta-text-left: 96px;
+    --cta-text-right: 14px;
+    --cta-text-size: 14px;
+    --cta-line-height: 1.16;
+    --cta-icon: 26px;
+    --cta-phone: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button *,
+  .slider {
+    transition: none !important;
+  }
+}

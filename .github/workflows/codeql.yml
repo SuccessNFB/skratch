@@ -1,0 +1,66 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  availability:
+    name: Check code scanning availability
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: read
+    outputs:
+      scan: ${{ steps.check.outputs.scan }}
+    steps:
+      - id: check
+        name: Detect whether code scanning can run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          IS_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          scan=false
+          if [ "$IS_PRIVATE" = "false" ]; then
+            scan=true
+          else
+            body=$(mktemp)
+            code=$(curl -sS -o "$body" -w '%{http_code}' \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/code-scanning/analyses?per_page=1")
+            if [ "$code" = "200" ] || { [ "$code" = "404" ] && grep -q "no analysis found" "$body"; }; then
+              scan=true
+            elif [ "$code" = "403" ]; then
+              echo "::notice::Code scanning is not available for this private repository without GitHub Code Security. CodeQL analysis is skipped."
+            else
+              echo "Code scanning availability check failed (HTTP $code): $(cat "$body")" >&2
+              exit 1
+            fi
+          fi
+          echo "scan=$scan" >> "$GITHUB_OUTPUT"
+
+  analyze:
+    name: Analyze (javascript-typescript)
+    needs: availability
+    if: needs.availability.outputs.scan == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v4

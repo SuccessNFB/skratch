@@ -1,0 +1,30 @@
+# Public read-only demo on a server, behind one Cloudflare Tunnel.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml \
+#     -f docker-compose.demo.yml up -d --build
+#
+# Needs a `.env` next to this file with APP_URL, TUNNEL_TOKEN and the three
+# secrets. Guide: DEPLOY-CLOUDFLARE.md, section 3.
+#
+# The app listens on 127.0.0.1:3000 on the server; only the tunnel reaches it.
+# In Cloudflare, the Public Hostname targets `app:3000` (the compose service),
+# not `localhost:3000`.
+# `!override` needs Docker Compose 2.24.4 or newer.
+
+services:
+  app:
+    environment:
+      DEMO_MODE: "true"
+      DEMO_CLOCK: "false"
+    ports: !override
+      - "127.0.0.1:3000:3000"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}

@@ -1,0 +1,5 @@
+[test]
+# Give tests the one env value Better Auth needs to build its JWT issuer.
+# Without it a test that imports the auth server throws "Invalid URL" between
+# tests, which fails the whole run even when every test passes.
+preload = ["./scripts/test-env.ts"]

@@ -1,0 +1,11 @@
+# Maintainers are requested for review on every pull request.
+# Create the GitHub team below (Settings → Teams), give it write access,
+# then enable "Require review from Code Owners" in branch protection.
+* @SuccessNFB
+
+# Areas where a mistake is a security or data-isolation problem.
+/src/lib/auth/      @SuccessNFB
+/src/lib/tenancy/   @SuccessNFB
+/src/proxy.ts       @SuccessNFB
+/db/                @SuccessNFB
+/.github/           @SuccessNFB

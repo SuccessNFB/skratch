@@ -1,0 +1,15 @@
+.next
+.next-*
+.open-next
+**/node_modules
+.wrangler
+tsconfig.tsbuildinfo
+freebuff-sites-build
+backups
+clients
+vendor
+downloads
+*.log
+.env*
+.tmp-*
+qa

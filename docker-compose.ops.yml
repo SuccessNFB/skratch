@@ -1,0 +1,30 @@
+# Optional override: standalone uptime watcher beside the app.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml \
+#     -f docker-compose.ops.yml up -d --build
+#
+# The watcher checks http://app:3000/api/health and (when OPS_SECRET is set)
+# /api/ops/health every 60 s. It is a separate container, so it still alerts
+# when the app container is down. Alerts go to OPS_ALERT_WEBHOOK_URL and/or
+# OPS_ALERT_EMAIL through Resend. For an external check of the public domain,
+# run scripts/ops/uptime-monitor.mjs from a machine outside this server with
+# OPS_PUBLIC_URL=https://your-domain and OPS_WATCH_URL left unset here.
+
+services:
+  watcher:
+    image: oven/bun:1-alpine
+    restart: unless-stopped
+    command: ["bun", "/ops/uptime-monitor.mjs", "--loop"]
+    environment:
+      OPS_PUBLIC_URL: ${OPS_WATCH_URL:-http://app:3000}
+      OPS_SECRET: ${OPS_SECRET:-}
+      OPS_ALERT_WEBHOOK_URL: ${OPS_ALERT_WEBHOOK_URL:-}
+      OPS_ALERT_EMAIL: ${OPS_ALERT_EMAIL:-}
+      OPS_ALERT_COOLDOWN_MINUTES: ${OPS_ALERT_COOLDOWN_MINUTES:-30}
+      OPS_WATCH_INTERVAL_SECONDS: ${OPS_WATCH_INTERVAL_SECONDS:-60}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+    volumes:
+      - ./scripts/ops/uptime-monitor.mjs:/ops/uptime-monitor.mjs:ro
+    depends_on:
+      - app
